@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Readex Pro", "Tajawal", system-ui, -apple-system, sans-serif;
+    background-color: #FAF8F5;
+    color: #171614;
+    margin: 0;
+  }
+
+  .font-letter-amiri {
+    font-family: "Amiri", Georgia, serif;
+  }
+
+  .font-letter-ruqaa {
+    font-family: "Aref Ruqaa", serif;
+  }
+
+  .font-letter-scheherazade {
+    font-family: "Scheherazade New", "Amiri", serif;
+  }
+
+  .font-letter-naskh {
+    font-family: "Noto Naskh Arabic", "Amiri", serif;
+  }
+
+  .font-letter-kufi {
+    font-family: "Reem Kufi", sans-serif;
+  }
+
+  .font-letter-cairo {
+    font-family: "Cairo", sans-serif;
+  }
+
+  .font-letter-readex {
+    font-family: "Readex Pro", sans-serif;
+  }
+
+  .font-letter-tajawal {
+    font-family: "Tajawal", sans-serif;
+  }
+
+  .font-num {
+    font-family: "Plus Jakarta Sans", "Readex Pro", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 22, 20, 0.16);
+  border-radius: 999px;
+}
+
+@keyframes particleFall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--sway, 28px), 48vh, 0) rotate(180deg);
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 28px) * -0.5), 105vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes floatEnvelope {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-particle-fall {
+  animation: particleFall linear infinite;
+}
+
+.animate-float-slow {
+  animation: floatEnvelope 4.2s ease-in-out infinite;
+}
+
+.scene-3d {
+  perspective: 1500px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Paper textures */
+.paper-lined {
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 35px,
+    rgba(120, 110, 100, 0.16) 35px,
+    rgba(120, 110, 100, 0.16) 36px
+  );
+}
+
+.paper-airmail-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #d63649 0 12px,
+    transparent 12px 20px,
+    #255799 20px 32px,
+    transparent 32px 40px
+  );
+}
