@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -7,7 +7,6 @@ import {
   Crown,
   EyeOff,
   Feather,
-  Flame,
   Heart,
   LayoutGrid,
   Mail,
@@ -16,8 +15,9 @@ import {
 } from 'lucide-react';
 import { LetterCategory } from '../types/letter';
 import { LETTER_PRESETS } from '../lib/letterPresets';
-import { Envelope3DCanvas } from '../components/Envelope3DCanvas';
 import { AppNavbar } from '../components/AppNavbar';
+
+const Envelope3DCanvas = lazy(() => import('../components/Envelope3DCanvas'));
 
 export const CategoryIcon: React.FC<{ category: LetterCategory }> = ({ category }) => {
   switch (category) {
@@ -149,23 +149,33 @@ export const HomeLetters: React.FC = () => {
             </div>
 
             <div className="absolute inset-0 z-0">
-              <Envelope3DCanvas
-                envelopeColor="#4E1629"
-                liningColor="#E5C185"
-                sealColor="#9E243B"
-                sealIcon="rose"
-                envelopeStyle="velvet"
-                paperColor="#FFFDF8"
-                paperTextColor="#3D1628"
-                paperAccentColor="#9E243B"
-                letterHeading="رسالة خاصة مختومة"
-                recipientName="ليلى"
-                phase="closed"
-                flippedToFront={false}
-                burnProgress={0}
-                showGoldDust={true}
-                onSealClick={() => navigate('/m/secret-confession')}
-              />
+              <Suspense
+                fallback={
+                  <img
+                    src="/brand/hero-envelope-3d.jpg"
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                }
+              >
+                <Envelope3DCanvas
+                  envelopeColor="#4E1629"
+                  liningColor="#E5C185"
+                  sealColor="#9E243B"
+                  sealIcon="rose"
+                  envelopeStyle="velvet"
+                  paperColor="#FFFDF8"
+                  paperTextColor="#3D1628"
+                  paperAccentColor="#9E243B"
+                  letterHeading="رسالة خاصة مختومة"
+                  recipientName="ليلى"
+                  phase="closed"
+                  flippedToFront={false}
+                  burnProgress={0}
+                  showGoldDust={true}
+                  onSealClick={() => navigate('/m/secret-confession')}
+                />
+              </Suspense>
             </div>
 
             <div className="relative z-10 flex items-center gap-2.5 pointer-events-none">

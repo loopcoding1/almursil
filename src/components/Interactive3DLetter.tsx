@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
@@ -16,8 +16,10 @@ import {
 } from 'lucide-react';
 import { PrivateLetter } from '../types/letter';
 import { getMelodyUrl, letterAudio, searchMusicApi } from '../lib/letterAudio';
-import { Envelope3DCanvas, Envelope3DPhase } from './Envelope3DCanvas';
+import type { Envelope3DPhase } from './Envelope3DCanvas';
 import { RealisticPaperSheet } from './RealisticPaperSheet';
+
+const Envelope3DCanvas = lazy(() => import('./Envelope3DCanvas'));
 
 interface Interactive3DLetterProps {
   letter: PrivateLetter;
@@ -758,26 +760,28 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
                     : 'h-[clamp(220px,46dvh,370px)]'
                 }`}
               >
-                <Envelope3DCanvas
-                  envelopeColor={letter.envelope.color}
-                  liningColor={letter.envelope.liningColor}
-                  sealColor={letter.envelope.sealColor}
-                  sealIcon={letter.envelope.sealIcon}
-                  envelopeStyle={letter.envelope.style}
-                  paperColor={letter.paper.backgroundColor}
-                  paperTexture={letter.paper.texture}
-                  paperTextColor={letter.paper.textColor}
-                  paperAccentColor={letter.paper.accentColor}
-                  letterHeading={letter.content.heading}
-                  recipientName={letter.recipientName}
-                  phase={(stageState === 'open' ? 'closed' : stageState) as Envelope3DPhase}
-                  paused={stageState === 'open'}
-                  flippedToFront={flippedToFront}
-                  burnProgress={burnProgress}
-                  isTimeLocked={isTimeLocked}
-                  showGoldDust={letter.scene.particles !== 'none'}
-                  onSealClick={handleOpenEnvelope}
-                />
+                <Suspense fallback={<div className="w-full h-full" />}>
+                  <Envelope3DCanvas
+                    envelopeColor={letter.envelope.color}
+                    liningColor={letter.envelope.liningColor}
+                    sealColor={letter.envelope.sealColor}
+                    sealIcon={letter.envelope.sealIcon}
+                    envelopeStyle={letter.envelope.style}
+                    paperColor={letter.paper.backgroundColor}
+                    paperTexture={letter.paper.texture}
+                    paperTextColor={letter.paper.textColor}
+                    paperAccentColor={letter.paper.accentColor}
+                    letterHeading={letter.content.heading}
+                    recipientName={letter.recipientName}
+                    phase={(stageState === 'open' ? 'closed' : stageState) as Envelope3DPhase}
+                    paused={stageState === 'open'}
+                    flippedToFront={flippedToFront}
+                    burnProgress={burnProgress}
+                    isTimeLocked={isTimeLocked}
+                    showGoldDust={letter.scene.particles !== 'none'}
+                    onSealClick={handleOpenEnvelope}
+                  />
+                </Suspense>
               </div>
 
               {/* DRAMATIC DECISION BAR: Open vs Flip vs Hold 3s to Burn in Fireplace */}

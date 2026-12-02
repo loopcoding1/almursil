@@ -1795,3 +1795,5 @@ export const Envelope3DCanvas: React.FC<Envelope3DCanvasProps> = ({
     />
   );
 };
+
+export default Envelope3DCanvas;
