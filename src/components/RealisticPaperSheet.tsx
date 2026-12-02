@@ -112,26 +112,38 @@ export const RealisticPaperSheet: React.FC<RealisticPaperSheetProps> = ({
     ? 'inset 0 0 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
     : 'inset 0 0 38px rgba(120, 95, 65, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.85)';
 
+  const isCustomTintColor =
+    spec.photoMode === 'tintable' &&
+    !darkPaper &&
+    paper.backgroundColor.toLowerCase() !== spec.recommendedBg.toLowerCase();
+
+  const outerBoxShadow = !sheetClipPath
+    ? burnProgress > 0
+      ? `0 0 48px rgba(249, 115, 22, 0.85), ${vignetteShadow}`
+      : `0 26px 56px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.16), ${vignetteShadow}`
+    : vignetteShadow;
+
   return (
     <div
-      className="relative mx-auto w-full max-w-[650px] perspective-[1600px]"
-      style={{
-        filter:
-          burnProgress > 0
-            ? 'drop-shadow(0 0 42px rgba(249, 115, 22, 0.85))'
-            : 'drop-shadow(0 28px 46px rgba(0, 0, 0, 0.44)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18))',
-      }}
+      className="relative mx-auto w-full max-w-[650px]"
+      style={
+        sheetClipPath
+          ? {
+              filter:
+                burnProgress > 0
+                  ? 'drop-shadow(0 0 32px rgba(249, 115, 22, 0.85))'
+                  : 'drop-shadow(0 18px 28px rgba(0, 0, 0, 0.42))',
+            }
+          : undefined
+      }
     >
-      {/* Underneath Second Sheet Depth (for crisp-cut stationery sheets) */}
+      {/* Underneath Second Sheet Depth (Hardware-accelerated, zero filter/image overhead!) */}
       {!sheetClipPath && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-1 top-2 bottom-[-5px] rounded-[3px] opacity-65 -rotate-[0.65deg]"
+          className="pointer-events-none absolute -inset-x-1 top-2 bottom-[-5px] rounded-[3px] opacity-55 -rotate-[0.65deg]"
           style={{
-            backgroundColor: paper.backgroundColor,
-            backgroundImage: `url(${spec.textureUrl})`,
-            backgroundSize: 'cover',
-            filter: 'brightness(0.91)',
+            backgroundColor: darkPaper ? '#0B0F17' : '#DDD5C7',
           }}
         />
       )}
@@ -140,39 +152,33 @@ export const RealisticPaperSheet: React.FC<RealisticPaperSheetProps> = ({
       <article
         style={{
           backgroundColor: paper.backgroundColor,
+          backgroundImage:
+            spec.photoMode === 'photographic' || (!darkPaper && !isCustomTintColor && spec.photoMode === 'tintable')
+              ? `url(${spec.textureUrl})`
+              : undefined,
+          backgroundSize: spec.photoMode === 'photographic' ? '100% 100%' : 'cover',
+          backgroundPosition: 'center',
           color: paper.textColor,
           clipPath: sheetClipPath,
-          boxShadow: vignetteShadow,
+          boxShadow: outerBoxShadow,
         }}
         className={`relative ${
           sheetClipPath ? '' : 'rounded-[3px]'
-        } px-7 py-10 sm:px-14 sm:py-14 overflow-hidden select-text transition-colors duration-200`}
+        } px-7 py-10 sm:px-14 sm:py-14 overflow-hidden select-text`}
       >
-        {/* 1. REAL PHOTOGRAPHIC PAPER TEXTURE LAYER */}
-        {spec.photoMode === 'photographic' ? (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                backgroundImage: `url(${spec.textureUrl})`,
-                backgroundSize: '100% 100%',
-                backgroundPosition: 'center',
-              }}
-            />
-            {isCustomColorOnPhoto && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  backgroundColor: paper.backgroundColor,
-                  mixBlendMode: darkPaper ? 'multiply' : 'color',
-                  opacity: darkPaper ? 0.82 : 0.45,
-                }}
-              />
-            )}
-          </>
-        ) : (
+        {/* Optional Color Tint Layer ONLY when user customizes paper color or uses dark card */}
+        {isCustomColorOnPhoto && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundColor: paper.backgroundColor,
+              mixBlendMode: darkPaper ? 'multiply' : 'color',
+              opacity: darkPaper ? 0.82 : 0.45,
+            }}
+          />
+        )}
+        {(isCustomTintColor || darkPaper) && spec.photoMode !== 'photographic' && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
@@ -181,8 +187,7 @@ export const RealisticPaperSheet: React.FC<RealisticPaperSheetProps> = ({
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               mixBlendMode: darkPaper ? 'soft-light' : 'multiply',
-              opacity: darkPaper ? 0.32 : 0.96,
-              filter: darkPaper ? 'contrast(1.25)' : 'contrast(1.06) brightness(1.02)',
+              opacity: darkPaper ? 0.28 : 0.94,
             }}
           />
         )}

@@ -307,17 +307,64 @@ export const LetterStudio: React.FC = () => {
     load();
   }, [id]);
 
-  const persistLetter = async (next: PrivateLetter) => {
+  const saveTimerRef = useRef<number | null>(null);
+  const latestLetterRef = useRef<PrivateLetter | null>(letter);
+  latestLetterRef.current = letter;
+
+  // Idle-preload the 6 WebP paper textures once Studio settles so clicking any paper model is 0ms!
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const seen = new Set<string>();
+      for (const p of PAPER_DESIGNS) {
+        if (p.textureUrl && !seen.has(p.textureUrl)) {
+          seen.add(p.textureUrl);
+          const img = new Image();
+          img.src = p.textureUrl;
+        }
+      }
+    }, 650);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const flushPersistNow = async (target: PrivateLetter) => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
     setSaveState('saving');
     try {
       await fetch('/api/letters', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ letter: next }),
+        body: JSON.stringify({ letter: target }),
       });
     } catch {}
-    setTimeout(() => setSaveState('saved'), 280);
+    setSaveState('saved');
   };
+
+  const persistLetter = (next: PrivateLetter) => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      flushPersistNow(next);
+    }, 650);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null && latestLetterRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        fetch('/api/letters', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ letter: latestLetterRef.current }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    };
+  }, []);
 
   const updateLetter = (updater: (prev: PrivateLetter) => PrivateLetter) => {
     setLetter((prev) => {
@@ -511,7 +558,10 @@ export const LetterStudio: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setShowShare(true)}
+          onClick={() => {
+            if (letter) flushPersistNow(letter);
+            setShowShare(true);
+          }}
           className="h-10 px-5 rounded-full bg-[#141517] text-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
         >
           <Share2 className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -931,7 +981,7 @@ export const LetterStudio: React.FC = () => {
                                 backgroundImage:
                                   tx.photoMode === 'dark-card'
                                     ? undefined
-                                    : `url(${tx.textureUrl})`,
+                                    : `url(${tx.thumbUrl})`,
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
                                 boxShadow:

@@ -56,7 +56,7 @@ export const CatharsisRoom: React.FC = () => {
     >
       {/* Full-bleed Atmospheric Fireplace Backdrop */}
       <img
-        src="/brand/hearth-fireplace.jpg"
+        src="/brand/hearth-fireplace.webp"
         alt="مدفأة حطب دافئة"
         className="absolute inset-0 w-full h-full object-cover opacity-55"
       />

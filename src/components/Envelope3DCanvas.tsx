@@ -932,7 +932,7 @@ export const Envelope3DCanvas: React.FC<Envelope3DCanvasProps> = ({
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1745,33 +1745,37 @@ export const Envelope3DCanvas: React.FC<Envelope3DCanvasProps> = ({
       refs.crestMat.needsUpdate = true;
     }
 
-    if (refs.paperCardMat && refs.paperEdgeMat) {
-      refs.paperEdgeMat.color.set(paperColor);
-      const nextCard = createLetterCardTexture(
-        paperColor,
-        paperTextColor,
-        paperAccentColor,
-        letterHeading,
-        recipientName,
-        paperTexture
-      );
-      refs.paperCardMat.map?.dispose();
-      refs.paperCardMat.map = nextCard;
-      refs.paperCardMat.needsUpdate = true;
-    }
-
-    if (refs.frontLabelMat) {
-      const nextFront = createFrontCalligraphyTexture(recipientName, envelopeColor);
-      refs.frontLabelMat.map?.dispose();
-      refs.frontLabelMat.map = nextFront;
-      refs.frontLabelMat.needsUpdate = true;
-    }
-
     if (refs.dustPoints) {
       (refs.dustPoints.material as THREE.PointsMaterial).opacity = showGoldDust ? 0.72 : 0;
     }
 
     refs.syncPlaybackAndPose?.();
+
+    const textTimer = window.setTimeout(() => {
+      if (refs.paperCardMat && refs.paperEdgeMat) {
+        refs.paperEdgeMat.color.set(paperColor);
+        const nextCard = createLetterCardTexture(
+          paperColor,
+          paperTextColor,
+          paperAccentColor,
+          letterHeading,
+          recipientName,
+          paperTexture
+        );
+        refs.paperCardMat.map?.dispose();
+        refs.paperCardMat.map = nextCard;
+        refs.paperCardMat.needsUpdate = true;
+      }
+
+      if (refs.frontLabelMat) {
+        const nextFront = createFrontCalligraphyTexture(recipientName, envelopeColor);
+        refs.frontLabelMat.map?.dispose();
+        refs.frontLabelMat.map = nextFront;
+        refs.frontLabelMat.needsUpdate = true;
+      }
+    }, 110);
+
+    return () => window.clearTimeout(textTimer);
   }, [
     envelopeColor,
     liningColor,

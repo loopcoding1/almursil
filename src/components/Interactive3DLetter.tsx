@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { PrivateLetter } from '../types/letter';
 import { getMelodyUrl, letterAudio, searchMusicApi } from '../lib/letterAudio';
+import { getPaperSpec } from '../lib/stationeryCatalog';
 import type { Envelope3DPhase } from './Envelope3DCanvas';
 import { RealisticPaperSheet } from './RealisticPaperSheet';
 
@@ -96,6 +97,15 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
   useEffect(() => {
     return () => clearOpenTimers();
   }, [clearOpenTimers]);
+
+  // Eagerly preload & GPU-decode the paper WebP texture while envelope is still closed so opening is 0ms!
+  useEffect(() => {
+    const spec = getPaperSpec(letter.paper.texture);
+    if (!spec.textureUrl) return;
+    const img = new Image();
+    img.src = spec.textureUrl;
+    img.decode?.().catch(() => {});
+  }, [letter.paper.texture]);
 
   // --- Audio State: API Music Auto-Start on Page Open + Top-Corner Mute Toggle ---
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -412,16 +422,16 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
     }
   };
 
-  // Particles
+  // Lightweight GPU-composited particles (zero box-shadow blur lag!)
   const particles = useMemo(() => {
     if (letter.scene.particles === 'none') return [];
-    return Array.from({ length: 14 }, (_, i) => ({
+    return Array.from({ length: 7 }, (_, i) => ({
       id: i,
-      left: `${(i * 7.4 + 4) % 95}%`,
-      size: 9 + ((i * 4) % 9),
-      dur: 8 + ((i * 3) % 8),
-      delay: -((i * 1.9) % 11),
-      sway: `${22 + ((i * 11) % 36)}px`,
+      left: `${(i * 14 + 6) % 94}%`,
+      size: 7 + ((i * 3) % 6),
+      dur: 9 + ((i * 3) % 7),
+      delay: -((i * 2.3) % 10),
+      sway: `${20 + ((i * 9) % 28)}px`,
     }));
   }, [letter.scene.particles]);
 
@@ -479,7 +489,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
         className="relative w-full min-h-screen flex flex-col items-center justify-center p-6 text-center text-white overflow-hidden bg-[#0B0A0A]"
       >
         <img
-          src="/brand/burned-ashes.jpg"
+          src="/brand/burned-ashes.webp"
           alt="رماد الرسالة"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
@@ -545,8 +555,10 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
           style={{ opacity: burnProgress > 0 ? 0.92 : 0.36 }}
         >
           <img
-            src="/brand/hearth-fireplace.jpg"
+            src="/brand/hearth-fireplace.webp"
             alt=""
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-bottom mask-image-gradient"
             style={{
               WebkitMaskImage: 'linear-gradient(to top, black 25%, transparent 100%)',
@@ -597,16 +609,12 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
             )}
             {(letter.scene.particles === 'gold-dust' || letter.scene.particles === 'embers') && (
               <span
-                className="block rounded-full"
+                className="block rounded-full opacity-80"
                 style={{
-                  width: `${Math.max(4, p.size * 0.48)}px`,
-                  height: `${Math.max(4, p.size * 0.48)}px`,
+                  width: `${Math.max(4, p.size * 0.5)}px`,
+                  height: `${Math.max(4, p.size * 0.5)}px`,
                   backgroundColor:
                     letter.scene.particles === 'embers' ? '#F97316' : '#FBBF24',
-                  boxShadow:
-                    letter.scene.particles === 'embers'
-                      ? '0 0 12px #F97316'
-                      : '0 0 10px #FBBF24',
                 }}
               />
             )}

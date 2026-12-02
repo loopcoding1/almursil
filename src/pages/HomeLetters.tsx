@@ -152,7 +152,7 @@ export const HomeLetters: React.FC = () => {
               <Suspense
                 fallback={
                   <img
-                    src="/brand/hero-envelope-3d.jpg"
+                    src="/brand/hero-envelope-3d.webp"
                     alt=""
                     className="w-full h-full object-cover"
                   />

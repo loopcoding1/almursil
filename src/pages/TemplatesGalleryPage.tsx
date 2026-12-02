@@ -71,7 +71,7 @@ export const TemplatesGalleryPage: React.FC = () => {
                     style={{
                       backgroundColor: tx.recommendedBg,
                       backgroundImage:
-                        tx.photoMode === 'dark-card' ? undefined : `url(${tx.textureUrl})`,
+                        tx.photoMode === 'dark-card' ? undefined : `url(${tx.thumbUrl})`,
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                       boxShadow:
