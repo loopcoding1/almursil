@@ -17,7 +17,7 @@ export const LETTER_PRESETS: CategoryPreset[] = [
   {
     category: 'secret',
     label: 'سري',
-    description: 'مرسل مجهول مع خيار كشف الهوية بعد القراءة وإتاحة المدفأة.',
+    description: 'مرسل خفيّ الاسم مع خيار معرفة من أرسله بعد القراءة وإتاحة المدفأة.',
     buildLetter: () => ({
       id: 'letter-secret-demo',
       slug: 'secret-confession',
@@ -27,7 +27,7 @@ export const LETTER_PRESETS: CategoryPreset[] = [
       privacy: {
         senderMode: 'conditional',
         senderClue: 'شخص التقيتِ به صدفة ولا يزال يتذكر تفاصيل ذلك اليوم',
-        revealPromptLabel: 'كشف هوية المرسل',
+        revealPromptLabel: 'معرفة من أرسلها',
       },
       mechanics: {
         allowBurnBeforeRead: true,

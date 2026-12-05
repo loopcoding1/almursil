@@ -3,19 +3,30 @@ import QRCode from 'qrcode';
 import { Check, Copy, Download, ExternalLink, Instagram, Share2, X } from 'lucide-react';
 import { PrivateLetter } from '../types/letter';
 
+type SaveState = 'saved' | 'saving' | 'error';
+
 interface ShareLetterModalProps {
   letter: PrivateLetter;
+  // Live server-save state from the Studio: share buttons stay disabled
+  // until the letter is confirmed saved, so a link can never be copied
+  // for a letter the server does not have.
+  saveState: SaveState;
+  onRetrySave: () => void;
   onClose: () => void;
   onChangeSlug: (slug: string) => void;
 }
 
 export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
   letter,
+  saveState,
+  onRetrySave,
   onClose,
   onChangeSlug,
 }) => {
+  const isSaved = saveState === 'saved';
   const [qrUrl, setQrUrl] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const publicUrl = `${window.location.origin}/m/${encodeURIComponent(letter.slug)}`;
 
@@ -30,9 +41,33 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
   }, [publicUrl]);
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(publicUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!isSaved) return;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      ok = true;
+    } catch {
+      // Fallback for browsers / contexts without async clipboard access.
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = publicUrl;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } else {
+      setCopyFailed(true);
+    }
   };
 
   // Viral 9:16 Instagram / TikTok Story Card Generator (Mystery Sealed Envelope — Zero Spoiling!)
@@ -99,7 +134,7 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
     ctx.font = 'bold 46px Tajawal, sans-serif';
     ctx.fillText(
       letter.mechanics.allowBurnBeforeRead
-        ? 'هل أفضّ الختم… أم ألقيه في المدفأة؟ 🔥'
+        ? 'هل تفتح الظرف… أم تضعه في المدفأة؟ 🔥'
         : 'رسالة مختومة بصوت وكلمات خاصة ✨',
       540,
       1260
@@ -156,7 +191,7 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
 
       ctx.fillStyle = '#141517';
       ctx.font = 'bold 23px Tajawal, sans-serif';
-      ctx.fillText('امسح الكود لفضّ الختم أو رميه في المدفأة 🔥', 350, 695);
+      ctx.fillText('امسح الكود لفتح الظرف أو وضعه في المدفأة 🔥', 350, 695);
 
       ctx.fillStyle = '#6E6A63';
       ctx.font = '18px Plus Jakarta Sans, sans-serif';
@@ -172,10 +207,10 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
 
   const mysteryText =
     letter.privacy.senderMode === 'visible'
-      ? `✉️ ترك لك ${letter.senderName} رسالة خاصة داخل ظرف مختوم يا ${letter.recipientName}!\nافتح الرابط لفضّ الختم${
-          letter.mechanics.allowBurnBeforeRead ? ' (أو إلقائه في المدفأة 🔥)' : ''
+      ? `✉️ ترك لك ${letter.senderName} رسالة خاصة داخل ظرف مختوم يا ${letter.recipientName}!\nافتح الرابط واقرأ رسالتك${
+          letter.mechanics.allowBurnBeforeRead ? ' (أو وضعه في المدفأة 🔥)' : ''
         }:\n${publicUrl}`
-      : `🎭 ترك لك شخص سري رسالة داخل ظرف مختوم يا ${letter.recipientName}!\nهل ستفضّ الختم لقراءتها أم تلقيها في المدفأة؟ 🔥\n${publicUrl}`;
+      : `🎭 ترك لك شخص سري رسالة داخل ظرف مختوم يا ${letter.recipientName}!\nهل ستفتح الظرف لتقرأها أم تضعه في المدفأة؟ 🔥\n${publicUrl}`;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
@@ -190,6 +225,25 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
         >
           <X className="w-4 h-4" />
         </button>
+
+        {saveState !== 'saved' && (
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs leading-relaxed text-amber-800 flex items-center justify-between gap-3">
+            <span>
+              {saveState === 'saving'
+                ? 'جاري حفظ رسالتك… ستُفتح أزرار المشاركة فور تأكيد الحفظ.'
+                : 'تعذّر حفظ رسالتك — لن نعرض رابطاً قد لا يعمل.'}
+            </span>
+            {saveState === 'error' && (
+              <button
+                type="button"
+                onClick={onRetrySave}
+                className="shrink-0 px-3 py-1.5 rounded-full bg-[#141517] text-white text-[11px] font-bold cursor-pointer"
+              >
+                إعادة المحاولة
+              </button>
+            )}
+          </div>
+        )}
 
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#78716C]">
@@ -207,6 +261,7 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
             <span className="text-xs text-[#6E6A63] shrink-0">{window.location.host}/m/</span>
             <input
               type="text"
+              disabled={!isSaved}
               value={letter.slug}
               onChange={(e) =>
                 onChangeSlug(
@@ -224,21 +279,32 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
             <button
               type="button"
               onClick={copyLink}
-              className="flex-1 py-2.5 rounded-full bg-[#141517] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              disabled={!isSaved}
+              className="flex-1 py-2.5 rounded-full bg-[#141517] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              {copied ? 'تم نسخ الرابط!' : 'نسخ رابط الظرف'}
+              {copied ? 'تم نسخ الرابط!' : saveState === 'saving' ? 'جاري الحفظ…' : 'نسخ رابط الظرف'}
             </button>
             <a
-              href={`/m/${encodeURIComponent(letter.slug)}`}
+              href={isSaved ? `/m/${encodeURIComponent(letter.slug)}` : undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2.5 rounded-full border border-black/15 bg-white text-xs font-bold inline-flex items-center gap-1.5"
+              aria-disabled={!isSaved}
+              onClick={(e) => {
+                if (!isSaved) e.preventDefault();
+              }}
+              className="px-4 py-2.5 rounded-full border border-black/15 bg-white text-xs font-bold inline-flex items-center gap-1.5 aria-disabled:opacity-45 aria-disabled:pointer-events-none"
             >
               <ExternalLink className="w-3.5 h-3.5" /> معاينة حية
             </a>
           </div>
         </div>
+
+        {copyFailed && (
+          <p className="text-[11px] text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+            تعذّر النسخ التلقائي — حدّد الرابط أعلاه وانسخه يدوياً.
+          </p>
+        )}
 
         {/* QR + Story Card */}
         <div className="rounded-2xl border border-black/8 p-4 flex flex-col sm:flex-row items-center gap-4 bg-[#F4F3EF]">
@@ -258,22 +324,28 @@ export const ShareLetterModal: React.FC<ShareLetterModalProps> = ({
               <button
                 type="button"
                 onClick={downloadViralStoryCard}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-l from-rose-600 to-amber-500 text-white text-xs font-bold cursor-pointer"
+                disabled={!isSaved}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-l from-rose-600 to-amber-500 text-white text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <Instagram className="w-3.5 h-3.5" /> بطاقة Story
               </button>
               <button
                 type="button"
                 onClick={downloadQrCard}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141517] text-white text-xs font-bold cursor-pointer"
+                disabled={!isSaved}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141517] text-white text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5" /> بطاقة QR
               </button>
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(mysteryText)}`}
+                href={isSaved ? `https://wa.me/?text=${encodeURIComponent(mysteryText)}` : undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141517] text-white text-xs font-semibold"
+                aria-disabled={!isSaved}
+                onClick={(e) => {
+                  if (!isSaved) e.preventDefault();
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141517] text-white text-xs font-semibold aria-disabled:opacity-45 aria-disabled:pointer-events-none"
               >
                 واتساب
               </a>

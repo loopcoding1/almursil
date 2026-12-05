@@ -486,7 +486,7 @@ export const RealisticPaperSheet: React.FC<RealisticPaperSheetProps> = ({
                 style={{ backgroundColor: paper.accentColor }}
               >
                 <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
-                {privacy.revealPromptLabel || 'كشف هوية المرسل'}
+                {privacy.revealPromptLabel || 'معرفة من أرسلها'}
               </button>
             </div>
           ) : (

@@ -85,8 +85,8 @@ export const HomeLetters: React.FC = () => {
                 ما لا يُقال في المحادثات العادية، يُختم هنا
               </h1>
               <p className="text-sm text-[#6E6A63] leading-relaxed max-w-md">
-                صمّم ظرفاً ثلاثي الأبعاد بصوتك وخطّك، اختر الظهور أو البقاء مجهولاً، واترك للمستلم
-                حرية فضّ الختم أو إلقائه في المدفأة.
+                صمّم ظرفاً ثلاثي الأبعاد بصوتك وخطّك، اختر الظهور أو البقاء خفيّ الاسم، واترك للمستلم
+                حرية فتح الظرف أو وضعه في المدفأة.
               </p>
             </div>
 
@@ -211,7 +211,7 @@ export const HomeLetters: React.FC = () => {
                 to="/m/secret-confession"
                 className="pointer-events-auto flex-1 h-11 rounded-full bg-[#141517] text-white text-xs sm:text-sm font-bold flex items-center justify-center shadow-lg hover:bg-black/85 transition-colors"
               >
-                جرّب فضّ الختم وفتح الرسالة
+                جرّب فتح الظرف وقراءة الرسالة
               </Link>
               <Link
                 to="/m/secret-confession"
@@ -268,7 +268,7 @@ export const HomeLetters: React.FC = () => {
               </span>
               <div>
                 <h3 className="text-sm font-bold">إحصائيات التفاعل</h3>
-                <p className="text-xs text-[#78716C] mt-0.5">وقت القراءة، الاستماع، وكشف الهوية</p>
+                <p className="text-xs text-[#78716C] mt-0.5">وقت القراءة، الاستماع، ومعرفة المرسل</p>
               </div>
             </div>
             <ArrowUpLeft className="w-4 h-4 text-[#78716C] group-hover:text-[#141517] shrink-0" />

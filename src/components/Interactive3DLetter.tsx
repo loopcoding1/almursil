@@ -494,7 +494,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
       >
         <img
           src="/brand/burned-ashes.webp"
-          alt="رماد الرسالة"
+          alt="ذكرى الرسالة"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/75" />
@@ -512,7 +512,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
           </h1>
           <p className="text-sm text-white/80 leading-relaxed">
             {localStatus === 'burned-unread'
-              ? `كانت هنا رسالة مختومة موجّهة إلى ${letter.recipientName}، لكنها أُلقيت في المدفأة واحترقت للأبد دون أن يُفضّ ختمها.`
+              ? `كانت هنا رسالة مختومة موجّهة إلى ${letter.recipientName}، لكنها وُضعت في المدفأة واختفت بهدوء قبل أن يُفتح ظرفها.`
               : localStatus === 'burned-after-read'
               ? `قُرئت هذه الرسالة السرية ثم أُلقيت في المدفأة ليبقى ما فيها سراً تحوّل إلى رماد.`
               : 'كانت هذه الرسالة مبرمجة لتُقرأ مرة واحدة فقط، وقد أُغلق ظرفها للأبد.'}
@@ -528,7 +528,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
               to="/catharsis"
               className="w-full py-2.5 rounded-full bg-white/10 text-white/90 text-xs font-semibold border border-white/15"
             >
-              زيارة غرفة المدفأة والتفريغ
+              زيارة غرفة الهدوء
             </Link>
           </div>
         </motion.div>
@@ -674,7 +674,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
             <h2 className="font-letter-ruqaa text-2xl font-bold">
               ظرف سري خاص بـ {letter.recipientName}
             </h2>
-            <p className="text-xs text-white/80">أدخل الرمز السري لفضّ القفل</p>
+            <p className="text-xs text-white/80">أدخل الرمز السري لفتح الظرف</p>
             <input
               type="text"
               value={passInput}
@@ -810,7 +810,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
                     className="px-5 py-2.5 rounded-full bg-white disabled:opacity-45 text-[#141517] text-xs font-bold shadow-xl hover:scale-[1.03] transition-transform inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Mail className="w-3.5 h-3.5" strokeWidth={1.7} />
-                    {isTimeLocked ? 'مقفول حتى الموعد' : 'فضّ الختم وقراءة الرسالة'}
+                    {isTimeLocked ? 'مقفول حتى الموعد' : 'افتح الظرف واقرأ الرسالة'}
                   </button>
 
                   <button
@@ -925,8 +925,8 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
                         <span className="relative z-10 inline-flex items-center gap-1.5">
                           <Flame className="w-4 h-4 text-orange-400" strokeWidth={1.7} />
                           {burnProgress > 0
-                            ? `جاري الحرق (${burnProgress}%)`
-                            : 'إحراق الرسالة في المدفأة'}
+                            ? `جاري الإتلاف (${burnProgress}%)`
+                            : 'إتلاف الرسالة في المدفأة'}
                         </span>
                       </button>
                     )}

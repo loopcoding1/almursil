@@ -167,6 +167,35 @@ const SoftSwitch: React.FC<{
   </button>
 );
 
+// Unguessable public slug: `mirsal-` + 10 chars from crypto randomness
+// (~52 bits of entropy — guessing a link is infeasible, unlike the old
+// 4-digit slug with only 9,000 possibilities).
+function generateSlug(): string {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = new Uint32Array(10);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (const b of bytes) out += alphabet[b % alphabet.length];
+  return `mirsal-${out}`;
+}
+
+// Ask the server whether a slug is already taken; regenerate on collision.
+// Returns the original letter unchanged when the server cannot be reached
+// (the save will then report its own error instead of failing silently).
+async function ensureUniqueSlug(target: PrivateLetter): Promise<PrivateLetter> {
+  let candidate = target;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const res = await fetch(`/api/public/letters/${encodeURIComponent(candidate.slug)}`);
+      if (res.status === 404) return candidate;
+    } catch {
+      return candidate;
+    }
+    candidate = { ...candidate, slug: generateSlug() };
+  }
+  return candidate;
+}
+
 export const LetterStudio: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
@@ -181,7 +210,7 @@ export const LetterStudio: React.FC = () => {
         LETTER_PRESETS.find((p) => p.category === catParam) || LETTER_PRESETS[0];
       const built = preset.buildLetter();
       built.id = `letter-${Date.now()}`;
-      built.slug = `mirsal-${Math.floor(1000 + Math.random() * 9000)}`;
+      built.slug = generateSlug();
       built.status = 'sealed';
       built.replies = [];
       built.views = 0;
@@ -216,7 +245,7 @@ export const LetterStudio: React.FC = () => {
     searchParams.get('paper') ? 'open' : 'closed'
   );
   const [mobilePane, setMobilePane] = useState<'controls' | 'preview'>('controls');
-  const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saving');
   const [showShare, setShowShare] = useState(false);
 
   const [recording, setRecording] = useState(false);
@@ -280,7 +309,9 @@ export const LetterStudio: React.FC = () => {
       }
 
       if (letter && (!id || id === 'new')) {
-        persistLetter(letter);
+        const unique = await ensureUniqueSlug(letter);
+        if (unique.slug !== letter.slug) setLetter(unique);
+        persistLetter(unique);
         return;
       }
 
@@ -291,7 +322,7 @@ export const LetterStudio: React.FC = () => {
       const built = preset.buildLetter();
       if (id === 'new') {
         built.id = `letter-${Date.now()}`;
-        built.slug = `mirsal-${Math.floor(1000 + Math.random() * 9000)}`;
+        built.slug = generateSlug();
         built.status = 'sealed';
         built.replies = [];
         built.views = 0;
@@ -301,8 +332,9 @@ export const LetterStudio: React.FC = () => {
         built.recipientName = toParam;
         built.envelope.frontCalligraphy = `إلى ${toParam}`;
       }
-      setLetter(built);
-      persistLetter(built);
+      const uniqueBuilt = await ensureUniqueSlug(built);
+      setLetter(uniqueBuilt);
+      persistLetter(uniqueBuilt);
     };
     load();
   }, [id]);
@@ -348,19 +380,22 @@ export const LetterStudio: React.FC = () => {
     }
     setSaveState('saving');
     try {
-      await fetch('/api/letters', {
+      const res = await fetch('/api/letters', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ letter: target }),
       });
-    } catch {}
-    setSaveState('saved');
+      setSaveState(res.ok ? 'saved' : 'error');
+    } catch {
+      setSaveState('error');
+    }
   };
 
   const persistLetter = (next: PrivateLetter) => {
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
     }
+    setSaveState('saving');
     saveTimerRef.current = window.setTimeout(() => {
       saveTimerRef.current = null;
       flushPersistNow(next);
@@ -517,7 +552,20 @@ export const LetterStudio: React.FC = () => {
           <div>
             <h1 className="font-bold text-sm leading-tight">أستوديو التصميم</h1>
             <p className="text-[11px] text-[#78716C]">
-              {saveState === 'saving' ? 'جاري الحفظ...' : 'محفوظ تلقائياً'}
+              {saveState === 'saving'
+                ? 'جاري الحفظ...'
+                : saveState === 'error'
+                  ? 'تعذّر الحفظ — أعد المحاولة'
+                  : 'تم الحفظ'}
+              {saveState === 'error' && letter && (
+                <button
+                  type="button"
+                  onClick={() => flushPersistNow(letter)}
+                  className="mr-2 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[11px] font-bold hover:bg-red-100 cursor-pointer"
+                >
+                  إعادة المحاولة
+                </button>
+              )}
             </p>
           </div>
 
@@ -2022,10 +2070,10 @@ export const LetterStudio: React.FC = () => {
                   <label className="block text-xs text-[#78716C]">هوية المرسل</label>
                   {[
                     { id: 'visible', title: 'ظاهر بالاسم', desc: 'يظهر اسمك بشكل طبيعي' },
-                    { id: 'anonymous', title: 'مرسل مجهول', desc: 'يبقى اسمك مخفياً تماماً' },
+                    { id: 'anonymous', title: 'مرسل خفيّ الاسم', desc: 'يبقى اسمك مخفياً تماماً' },
                     {
                       id: 'conditional',
-                      title: 'كشف مشروط بعد القراءة',
+                      title: 'معرفة المرسل بعد القراءة',
                       desc: 'لا يظهر اسمك إلا إذا طلب المستلم ذلك',
                     },
                   ].map((md) => (
@@ -2077,7 +2125,7 @@ export const LetterStudio: React.FC = () => {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="text-xs font-bold flex items-center gap-1.5">
-                        <Flame className="w-3.5 h-3.5" strokeWidth={1.7} /> الحرق قبل القراءة
+                        <Flame className="w-3.5 h-3.5" strokeWidth={1.7} /> إتلاف الظرف قبل القراءة
                       </div>
                       <p className="text-[11px] text-[#78716C]">إتاحة رمي الظرف في المدفأة</p>
                     </div>
@@ -2094,7 +2142,7 @@ export const LetterStudio: React.FC = () => {
 
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-bold">الحرق بعد القراءة</div>
+                      <div className="text-xs font-bold">إتلاف الظرف بعد القراءة</div>
                       <p className="text-[11px] text-[#78716C]">إتلاف الرسالة بعد فتحها</p>
                     </div>
                     <SoftSwitch
@@ -2518,6 +2566,8 @@ export const LetterStudio: React.FC = () => {
       {showShare && (
         <ShareLetterModal
           letter={letter}
+          saveState={saveState}
+          onRetrySave={() => flushPersistNow(letter)}
           onClose={() => setShowShare(false)}
           onChangeSlug={(slug) => updateLetter((p) => ({ ...p, slug }))}
         />

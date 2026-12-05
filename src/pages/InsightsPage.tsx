@@ -59,7 +59,7 @@ export const InsightsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">إحصائيات التفاعل</h1>
           <p className="text-xs sm:text-sm text-[#78716C] mt-1">
-            مؤشرات قراءة الأظرفة، الاستماع للموسيقى والصوت، كشف الهوية، والردود المستلمة
+            مؤشرات قراءة الأظرفة، الاستماع للموسيقى والصوت، ومعرفة المرسل، والردود المستلمة
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export const InsightsPage: React.FC = () => {
               </span>
               <div>
                 <div className="font-num text-2xl font-bold">{totalOpened}</div>
-                <div className="text-xs text-[#78716C] mt-0.5">أظرفة فُتح ختمها</div>
+                <div className="text-xs text-[#78716C] mt-0.5">أظرفة فُتحت</div>
               </div>
             </div>
 
@@ -112,7 +112,7 @@ export const InsightsPage: React.FC = () => {
               </span>
               <div>
                 <div className="font-num text-2xl font-bold">{totalRevealed}</div>
-                <div className="text-xs text-[#78716C] mt-0.5">كشف هوية المرسل</div>
+                <div className="text-xs text-[#78716C] mt-0.5">معرفة من أرسلها</div>
               </div>
             </div>
 
@@ -122,7 +122,7 @@ export const InsightsPage: React.FC = () => {
               </span>
               <div>
                 <div className="font-num text-2xl font-bold">{totalBurned}</div>
-                <div className="text-xs text-[#78716C] mt-0.5">أُحرقت في المدفأة</div>
+                <div className="text-xs text-[#78716C] mt-0.5">أُتلفت في المدفأة</div>
               </div>
             </div>
           </div>

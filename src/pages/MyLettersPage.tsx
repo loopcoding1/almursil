@@ -27,9 +27,9 @@ function formatDuration(sec: number) {
 
 function statusBadge(lt: PrivateLetter) {
   if (lt.status === 'burned-unread')
-    return { text: 'أُحرقت قبل القراءة', cls: 'bg-orange-50 text-orange-700' };
+    return { text: 'أُتلف قبل القراءة', cls: 'bg-orange-50 text-orange-700' };
   if (lt.status === 'burned-after-read')
-    return { text: 'أُحرقت بعد القراءة', cls: 'bg-amber-50 text-amber-800' };
+    return { text: 'أُتلف بعد القراءة', cls: 'bg-amber-50 text-amber-800' };
   if (lt.status === 'expired-read-once')
     return { text: 'قُرئت مرة واحدة', cls: 'bg-stone-100 text-stone-600' };
   if (lt.mechanics?.unlockAt && new Date(lt.mechanics.unlockAt).getTime() > Date.now()) {
@@ -41,7 +41,7 @@ function statusBadge(lt: PrivateLetter) {
 }
 
 export const MyLettersPage: React.FC = () => {
-  const { letters, loading, deleteLetter, updateSlug } = useLettersStore();
+  const { letters, loading, loadError, refresh, deleteLetter, updateSlug } = useLettersStore();
   const [filter, setFilter] = useState<'all' | 'sealed' | 'opened' | 'burned' | 'replies'>('all');
   const [query, setQuery] = useState('');
   const [shareItem, setShareItem] = useState<PrivateLetter | null>(null);
@@ -100,6 +100,19 @@ export const MyLettersPage: React.FC = () => {
             />
           </div>
         </div>
+
+        {loadError && !loading && (
+          <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs leading-relaxed text-red-800 flex items-center justify-between gap-3">
+            <span>تعذّر تحميل رسائلك من الخادم — لم نعرض أي رسائل تجريبية بدلاً منها.</span>
+            <button
+              type="button"
+              onClick={() => refresh()}
+              className="shrink-0 px-3 py-1.5 rounded-full bg-[#141517] text-white text-[11px] font-bold cursor-pointer"
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        )}
 
         {/* Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -193,8 +206,8 @@ export const MyLettersPage: React.FC = () => {
                         {lt.privacy.senderMode === 'visible'
                           ? `باسم ${lt.senderName}`
                           : lt.privacy.senderMode === 'conditional'
-                          ? 'كشف مشروط'
-                          : 'مرسل مجهول'}
+                          ? 'معرفة مشروطة'
+                          : 'مرسل خفيّ الاسم'}
                       </span>
                     </div>
 
@@ -261,6 +274,8 @@ export const MyLettersPage: React.FC = () => {
       {shareItem && (
         <ShareLetterModal
           letter={shareItem}
+          saveState="saved"
+          onRetrySave={() => refresh()}
           onClose={() => setShareItem(null)}
           onChangeSlug={async (slug) => {
             const updated = await updateSlug(shareItem, slug);

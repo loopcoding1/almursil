@@ -1,38 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PrivateLetter } from '../types/letter';
-import { LETTER_PRESETS } from './letterPresets';
 
 export function useLettersStore() {
   const [letters, setLetters] = useState<PrivateLetter[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const res = await fetch('/api/letters');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.letters && data.letters.length > 0) {
-          setLetters(data.letters);
-          setLoading(false);
-          return;
-        }
+      if (!res.ok) {
+        // Never pretend demo presets are the user's letters, and never
+        // let a letter that failed to load be shared as if it existed.
+        setLetters([]);
+        setLoadError(true);
+        setLoading(false);
+        return;
       }
-    } catch {}
-
-    const seed1 = LETTER_PRESETS[0].buildLetter();
-    const seed2 = LETTER_PRESETS[1].buildLetter();
-    setLetters([seed1, seed2]);
-    setLoading(false);
-    for (const s of [seed1, seed2]) {
-      try {
-        await fetch('/api/letters', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ letter: s }),
-        });
-      } catch {}
+      const data = await res.json();
+      setLetters(data.letters || []);
+    } catch {
+      setLetters([]);
+      setLoadError(true);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -59,5 +52,5 @@ export function useLettersStore() {
     return updated;
   }, []);
 
-  return { letters, loading, refresh, deleteLetter, updateSlug };
+  return { letters, loading, loadError, refresh, deleteLetter, updateSlug };
 }

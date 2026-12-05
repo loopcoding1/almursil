@@ -85,7 +85,7 @@ export const CatharsisRoom: React.FC = () => {
             <div className="space-y-2">
               <div className="flex items-center justify-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-white/85 text-xs font-medium">
-                  <Flame className="w-3.5 h-3.5 text-orange-400" strokeWidth={1.7} /> غرفة التفريغ — لا يُحفظ أي نص
+                  <Flame className="w-3.5 h-3.5 text-orange-400" strokeWidth={1.7} /> غرفة الهدوء — لا يُحفظ أي نص
                 </span>
                 <button
                   type="button"
@@ -104,10 +104,10 @@ export const CatharsisRoom: React.FC = () => {
                 </button>
               </div>
               <h1 className="font-letter-ruqaa text-3xl sm:text-4xl font-bold">
-                اكتب ما يثقل صدرك، ثم ألقِهِ في النار
+                اكتب ما يثقل صدرك، ثم دعه يختفي بهدوء
               </h1>
               <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-                كلمات لشخص رحل أو عتاب لم تقله — اكتب بحرية تامة ثم احرق الورقة لتتحول إلى رماد للأبد.
+                كلمات لشخص رحل أو عتاب لم تقله — اكتب بحرية تامة ثم ضع الورقة في المدفأة لتختفي بهدوء.
               </p>
             </div>
 
@@ -123,7 +123,7 @@ export const CatharsisRoom: React.FC = () => {
                 rows={6}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="أفرغ ما في قلبك هنا... لن يقرأه أحد سواك، وسيختفي للأبد بمجرد حرقه."
+                placeholder="اكتب ما في قلبك هنا... لن يقرأه أحد سواك، وسيختفي بهدوء بمجرد وضعه في المدفأة."
                 className="w-full bg-transparent outline-none font-letter-amiri text-lg leading-loose resize-none"
               />
             </div>
@@ -135,7 +135,7 @@ export const CatharsisRoom: React.FC = () => {
               className="px-8 py-3 rounded-full bg-white text-[#141517] disabled:opacity-40 text-sm font-bold shadow-xl hover:scale-[1.02] transition-transform inline-flex items-center gap-2 cursor-pointer"
             >
               <Flame className="w-4 h-4 text-orange-600" strokeWidth={1.8} />
-              {burning ? 'جاري التحوّل إلى رماد...' : 'إلقاء الورقة في المدفأة'}
+              {burning ? 'جاري الاختفاء بهدوء...' : 'ضع الورقة في المدفأة لتختفي بهدوء'}
             </button>
           </motion.div>
         ) : (
@@ -145,10 +145,10 @@ export const CatharsisRoom: React.FC = () => {
             className="rounded-[32px] bg-black/55 backdrop-blur-xl border border-white/15 p-8 space-y-5 max-w-md"
           >
             <h2 className="font-letter-ruqaa text-3xl font-bold">
-              تحوّل كل شيء إلى رماد دافئ
+              اختفى كل شيء بهدوء
             </h2>
             <p className="text-sm text-white/80 leading-relaxed">
-              خذ نفساً عميقاً. لقد أفرغت ما في صدرك ولم يُحفظ أي حرف في أي مكان.
+              خذ نفساً عميقاً. لقد كتبت ما في صدرك ولم يُحفظ أي حرف في أي مكان.
             </p>
             <div className="flex flex-wrap gap-2.5 justify-center pt-2">
               <button
@@ -170,7 +170,7 @@ export const CatharsisRoom: React.FC = () => {
       </main>
 
       <footer className="relative z-10 pb-3 text-center text-[11px] text-white/50">
-        مِرسال 3D — مساحة خاصة لا تحفظ رسائل التفريغ أبداً
+        مِرسال 3D — مساحة خاصة لا تحفظ كلماتك أبداً
       </footer>
     </div>
   );
