@@ -180,7 +180,9 @@ class RealLetterAudioController {
     if (!this.bgmAudio) {
       this.bgmAudio = new Audio();
       this.bgmAudio.loop = true;
-      this.bgmAudio.preload = 'auto';
+      // 'none': never download a 3–12MB track until the user actually opens
+      // the envelope or taps — the old 'auto' fetched it for every visitor.
+      this.bgmAudio.preload = 'none';
     }
 
     const resolvedTarget = url.startsWith('http')

@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { handleApiRequest } from './server/apiPlugin.mjs';
+import { buildLetterOgTags, injectOgTags } from './server/ogTags.mjs';
 
 const PORT = process.env.PORT || 3000;
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -55,12 +56,8 @@ const server = http.createServer(async (req, res) => {
         const letters = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data', 'letters.json'), 'utf-8'));
         const letter = letters.find((x) => x.slug === slug || x.id === slug);
         if (letter) {
-          const ogTitle = `💌 رسالة خاصة إلى ${letter.recipientName} من ${letter.senderName}`;
-          const ogDesc = `افتح الظرف لقراءة الرسالة وسماع الصوت المرفق ✨`;
-          html = html.replace(
-            '</head>',
-            `<meta property="og:title" content="${ogTitle}" /><meta property="og:description" content="${ogDesc}" /></head>`
-          );
+          // Per-letter share card: teases only, never leaks the letter text.
+          html = injectOgTags(html, buildLetterOgTags(letter, slug));
         }
       } catch {}
     }

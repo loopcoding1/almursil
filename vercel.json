@@ -28,12 +28,25 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/(og-cover\\.jpg|favicon\\.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api/index.mjs"
+    },
+    {
+      "source": "/m/:slug",
+      "destination": "/api/letter-page?slug=:slug"
     },
     {
       "source": "/(.*)",

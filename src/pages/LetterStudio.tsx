@@ -311,9 +311,10 @@ export const LetterStudio: React.FC = () => {
   const latestLetterRef = useRef<PrivateLetter | null>(letter);
   latestLetterRef.current = letter;
 
-  // Idle-preload the 6 WebP paper textures once Studio settles so clicking any paper model is 0ms!
+  // Idle-preload the 6 WebP paper textures once Studio settles (browser idle,
+  // not a fixed timer) so clicking any paper model is 0ms!
   useEffect(() => {
-    const t = window.setTimeout(() => {
+    const preloadPapers = () => {
       const seen = new Set<string>();
       for (const p of PAPER_DESIGNS) {
         if (p.textureUrl && !seen.has(p.textureUrl)) {
@@ -322,8 +323,22 @@ export const LetterStudio: React.FC = () => {
           img.src = p.textureUrl;
         }
       }
-    }, 650);
-    return () => window.clearTimeout(t);
+    };
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(preloadPapers, { timeout: 3000 });
+    } else {
+      timer = window.setTimeout(preloadPapers, 1500);
+    }
+    return () => {
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   const flushPersistNow = async (target: PrivateLetter) => {
@@ -2337,6 +2352,8 @@ export const LetterStudio: React.FC = () => {
                               <img
                                 src={letter.audio.musicArtwork}
                                 alt=""
+                                loading="lazy"
+                                decoding="async"
                                 className="w-9 h-9 rounded-xl object-cover shrink-0"
                               />
                             ) : (

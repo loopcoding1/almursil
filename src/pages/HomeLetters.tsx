@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -40,6 +40,26 @@ export const CategoryIcon: React.FC<{ category: LetterCategory }> = ({ category 
 export const HomeLetters: React.FC = () => {
   const navigate = useNavigate();
   const [recipientInput, setRecipientInput] = useState('');
+  // Mount the 3D envelope only once the browser is idle (max 2.5s): the
+  // static WebP shows first, so Three.js (~567KB) is not paid on first load.
+  const [show3D, setShow3D] = useState(false);
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(() => setShow3D(true), { timeout: 2500 });
+    } else {
+      timer = window.setTimeout(() => setShow3D(true), 1200);
+    }
+    return () => {
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div
@@ -149,33 +169,41 @@ export const HomeLetters: React.FC = () => {
             </div>
 
             <div className="absolute inset-0 z-0">
-              <Suspense
-                fallback={
-                  <img
-                    src="/brand/hero-envelope-3d.webp"
-                    alt=""
-                    className="w-full h-full object-cover"
+              {show3D ? (
+                <Suspense
+                  fallback={
+                    <img
+                      src="/brand/hero-envelope-3d.webp"
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  }
+                >
+                  <Envelope3DCanvas
+                    envelopeColor="#4E1629"
+                    liningColor="#E5C185"
+                    sealColor="#9E243B"
+                    sealIcon="rose"
+                    envelopeStyle="velvet"
+                    paperColor="#FFFDF8"
+                    paperTextColor="#3D1628"
+                    paperAccentColor="#9E243B"
+                    letterHeading="رسالة خاصة مختومة"
+                    recipientName="ليلى"
+                    phase="closed"
+                    flippedToFront={false}
+                    burnProgress={0}
+                    showGoldDust={true}
+                    onSealClick={() => navigate('/m/secret-confession')}
                   />
-                }
-              >
-                <Envelope3DCanvas
-                  envelopeColor="#4E1629"
-                  liningColor="#E5C185"
-                  sealColor="#9E243B"
-                  sealIcon="rose"
-                  envelopeStyle="velvet"
-                  paperColor="#FFFDF8"
-                  paperTextColor="#3D1628"
-                  paperAccentColor="#9E243B"
-                  letterHeading="رسالة خاصة مختومة"
-                  recipientName="ليلى"
-                  phase="closed"
-                  flippedToFront={false}
-                  burnProgress={0}
-                  showGoldDust={true}
-                  onSealClick={() => navigate('/m/secret-confession')}
+                </Suspense>
+              ) : (
+                <img
+                  src="/brand/hero-envelope-3d.webp"
+                  alt="ظرف مخملي ثلاثي الأبعاد بختم شمعي"
+                  className="w-full h-full object-cover"
                 />
-              </Suspense>
+              )}
             </div>
 
             <div className="relative z-10 flex items-center gap-2.5 pointer-events-none">

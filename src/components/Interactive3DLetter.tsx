@@ -185,9 +185,13 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
     letterAudio.stopFireAmbience();
   }, []);
 
-  // Auto-play music IMMEDIATELY upon opening the letter page (with 1st-gesture fallback if browser blocks cold autoplay)
+  // Auto-play music only AFTER the envelope is opened (or on first user
+  // gesture while open) — never on plain page load: browsers block cold
+  // autoplay anyway, and it used to download a 3–12MB track per visitor.
   useEffect(() => {
-    if (previewMode || !letter.audio.enabled || !resolvedMusicUrl || isMuted) return;
+    if (previewMode || !letter.audio.enabled || !resolvedMusicUrl || isMuted)
+      return;
+    if (stageState !== 'open') return;
 
     let unlockedOnGesture = false;
     const vol = letter.audio.volume ?? 0.45;
@@ -229,7 +233,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
     return () => {
       cleanupListeners();
     };
-  }, [previewMode, letter.audio.enabled, letter.audio.volume, resolvedMusicUrl, isMuted, sendTelemetry]);
+  }, [previewMode, letter.audio.enabled, letter.audio.volume, resolvedMusicUrl, isMuted, sendTelemetry, stageState]);
 
   const startVoiceAndEnsureMusic = useCallback(() => {
     if (!hasAnyAudio || isMuted) return;
@@ -572,7 +576,7 @@ export const Interactive3DLetter: React.FC<Interactive3DLetterProps> = ({
         <audio
           ref={voiceAudioRef}
           src={letter.audio.voiceUrl}
-          preload="auto"
+          preload="none"
           onEnded={() => {
             if (!isMuted && resolvedMusicUrl) {
               letterAudio.setVolume(letter.audio.volume ?? 0.45);

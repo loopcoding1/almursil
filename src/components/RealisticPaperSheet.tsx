@@ -417,6 +417,8 @@ export const RealisticPaperSheet: React.FC<RealisticPaperSheetProps> = ({
             <img
               src={content.photoUrl}
               alt={content.photoCaption || ''}
+              loading="lazy"
+              decoding="async"
               className="w-full max-h-52 object-cover"
             />
             {content.photoCaption && (
