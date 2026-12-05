@@ -301,6 +301,42 @@ export const ENVELOPE_DESIGNS: EnvelopeDesignSpec[] = [
     recommendedSeal: '#0F172A',
     previewSwatchStyle: 'linear-gradient(145deg, #475569, #1e293b)',
   },
+  {
+    id: 'rose-gold',
+    title: 'وردي ذهبي',
+    subtitle: 'تدرج وردي دافئ مع لمعة ذهبية ناعمة',
+    recommendedColor: '#B76E79',
+    recommendedLining: '#F5D9C4',
+    recommendedSeal: '#9E243B',
+    previewSwatchStyle: 'radial-gradient(circle at 30% 30%, #d69a9f, #8e4a56)',
+  },
+  {
+    id: 'midnight-blue',
+    title: 'أزرق ليلي',
+    subtitle: 'كحلي عميق مع ختم ذهبي للمناسبات الليلية',
+    recommendedColor: '#1E2A4A',
+    recommendedLining: '#E5C185',
+    recommendedSeal: '#B45309',
+    previewSwatchStyle: 'linear-gradient(135deg, #2b3d68 0%, #131c33 75%, #e5c185 100%)',
+  },
+  {
+    id: 'olive-branch',
+    title: 'غصن زيتون',
+    subtitle: 'أخضر زيتوني هادئ مع ختم قرميدي دافئ',
+    recommendedColor: '#6B7043',
+    recommendedLining: '#E8CFA8',
+    recommendedSeal: '#7C2D12',
+    previewSwatchStyle: 'linear-gradient(145deg, #7d8455, #4c5230)',
+  },
+  {
+    id: 'festive-red',
+    title: 'أحمر احتفالي',
+    subtitle: 'أحمر عميق بلمع ذهبي لأعياد ومناسبات الفرح',
+    recommendedColor: '#7F1D1D',
+    recommendedLining: '#E5C185',
+    recommendedSeal: '#B45309',
+    previewSwatchStyle: 'linear-gradient(135deg, #a52a2a 0%, #5f1212 75%, #e5c185 100%)',
+  },
 ];
 
 export function getPaperSpec(id: PaperTexture): PaperDesignSpec {

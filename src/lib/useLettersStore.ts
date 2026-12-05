@@ -39,16 +39,23 @@ export function useLettersStore() {
     } catch {}
   }, []);
 
+  // Slug change is confirmed by the server first: on failure (network,
+  // or 409 slug already used by another letter) the local list is left
+  // untouched and null is returned, so the UI never shows a link that
+  // does not exist on the server.
   const updateSlug = useCallback(async (item: PrivateLetter, slug: string) => {
     const updated = { ...item, slug };
-    setLetters((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
     try {
-      await fetch('/api/letters', {
+      const res = await fetch('/api/letters', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ letter: updated }),
       });
-    } catch {}
+      if (!res.ok) return null;
+    } catch {
+      return null;
+    }
+    setLetters((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
     return updated;
   }, []);
 

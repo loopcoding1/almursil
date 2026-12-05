@@ -209,10 +209,15 @@ export const TemplatesGalleryPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {LETTER_PRESETS.map((pr) => {
               const sample = pr.buildLetter();
+              const variantIdx = LETTER_PRESETS.filter((p) => p.category === pr.category).indexOf(pr);
               return (
                 <div
-                  key={pr.category}
-                  onClick={() => navigate(`/studio/new?category=${pr.category}`)}
+                  key={pr.label}
+                  onClick={() =>
+                    navigate(
+                      `/studio/new?category=${pr.category}${variantIdx > 0 ? `&variant=${variantIdx}` : ''}`
+                    )
+                  }
                   className="group rounded-[26px] bg-white border border-black/[0.05] p-6 shadow-[0_8px_28px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_38px_rgba(0,0,0,0.08)] transition-all cursor-pointer flex flex-col justify-between gap-5"
                 >
                   <div className="space-y-3">

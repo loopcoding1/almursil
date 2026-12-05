@@ -179,6 +179,15 @@ function generateSlug(): string {
   return `mirsal-${out}`;
 }
 
+// Category lookup that understands variants: two presets can share a
+// category (e.g. the two apology templates); ?variant=N picks the Nth one.
+function presetForCategory(cat: string | null, variant: string | null) {
+  const matches = LETTER_PRESETS.filter((p) => p.category === cat);
+  if (matches.length === 0) return LETTER_PRESETS[0];
+  const idx = Math.max(0, Math.min(Number(variant || 0) || 0, matches.length - 1));
+  return matches[idx];
+}
+
 // Ask the server whether a slug is already taken; regenerate on collision.
 // Returns the original letter unchanged when the server cannot be reached
 // (the save will then report its own error instead of failing silently).
@@ -207,7 +216,7 @@ export const LetterStudio: React.FC = () => {
       const paperParam = searchParams.get('paper') as PaperTexture | null;
       const envParam = searchParams.get('envelope') as EnvelopeStyle | null;
       const preset =
-        LETTER_PRESETS.find((p) => p.category === catParam) || LETTER_PRESETS[0];
+        presetForCategory(catParam, searchParams.get('variant'));
       const built = preset.buildLetter();
       built.id = `letter-${Date.now()}`;
       built.slug = generateSlug();
@@ -318,7 +327,7 @@ export const LetterStudio: React.FC = () => {
       const catParam = searchParams.get('category');
       const toParam = searchParams.get('to');
       const preset =
-        LETTER_PRESETS.find((p) => p.category === catParam) || LETTER_PRESETS[0];
+        presetForCategory(catParam, searchParams.get('variant'));
       const built = preset.buildLetter();
       if (id === 'new') {
         built.id = `letter-${Date.now()}`;
@@ -621,8 +630,8 @@ export const LetterStudio: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => {
-            if (letter) flushPersistNow(letter);
+          onClick={async () => {
+            if (letter) await flushPersistNow(letter);
             setShowShare(true);
           }}
           className="h-10 px-5 rounded-full bg-[#141517] text-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-black/85 transition-colors cursor-pointer"
@@ -1295,7 +1304,7 @@ export const LetterStudio: React.FC = () => {
                     <div className="flex gap-1.5 overflow-x-auto pb-1">
                       {LETTER_PRESETS.map((pr) => (
                         <button
-                          key={pr.category}
+                          key={pr.label}
                           type="button"
                           onClick={() => {
                             const tpl = pr.buildLetter();

@@ -4,12 +4,15 @@ import {
   Activity,
   ArrowLeft,
   ArrowUpLeft,
+  Cake,
   Crown,
   EyeOff,
   Feather,
+  Gem,
   Heart,
   LayoutGrid,
   Mail,
+  MoonStar,
   PenLine,
   Users,
 } from 'lucide-react';
@@ -31,6 +34,12 @@ export const CategoryIcon: React.FC<{ category: LetterCategory }> = ({ category 
       return <Users className="w-4 h-4" strokeWidth={1.7} />;
     case 'family':
       return <Crown className="w-4 h-4" strokeWidth={1.7} />;
+    case 'eid':
+      return <MoonStar className="w-4 h-4" strokeWidth={1.7} />;
+    case 'wedding':
+      return <Gem className="w-4 h-4" strokeWidth={1.7} />;
+    case 'birthday':
+      return <Cake className="w-4 h-4" strokeWidth={1.7} />;
     case 'siblings':
     default:
       return <Mail className="w-4 h-4" strokeWidth={1.7} />;
@@ -127,17 +136,24 @@ export const HomeLetters: React.FC = () => {
 
               {/* Compact Category Pills */}
               <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-                {LETTER_PRESETS.map((pr) => (
+                {LETTER_PRESETS.map((pr) => {
+                  const variantIdx = LETTER_PRESETS.filter((p) => p.category === pr.category).indexOf(pr);
+                  return (
                   <button
-                    key={pr.category}
+                    key={pr.label}
                     type="button"
-                    onClick={() => navigate(`/studio/new?category=${pr.category}`)}
+                    onClick={() =>
+                      navigate(
+                        `/studio/new?category=${pr.category}${variantIdx > 0 ? `&variant=${variantIdx}` : ''}`
+                      )
+                    }
                     className="h-9 px-3.5 rounded-full bg-[#F6F5F2] hover:bg-[#141517] hover:text-white border border-black/[0.05] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
                   >
                     <CategoryIcon category={pr.category} />
                     <span>{pr.label}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { handleApiRequest } from './server/apiPlugin.mjs';
 import { buildLetterOgTags, injectOgTags } from './server/ogTags.mjs';
+import { getLetter, isPreviewBot } from './server/db.mjs';
 
 const PORT = process.env.PORT || 3000;
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -52,14 +53,15 @@ const server = http.createServer(async (req, res) => {
     let html = fs.readFileSync(indexFile, 'utf-8');
     if (urlPath.startsWith('/m/')) {
       const slug = urlPath.replace('/m/', '').split('/')[0];
-      try {
-        const letters = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data', 'letters.json'), 'utf-8'));
-        const letter = letters.find((x) => x.slug === slug || x.id === slug);
-        if (letter) {
-          // Per-letter share card: teases only, never leaks the letter text.
-          html = injectOgTags(html, buildLetterOgTags(letter, slug));
-        }
-      } catch {}
+      // Preview bots get ONLY the generic card: no letter fetch, no
+      // decrypt, no read recorded. Real visitors get the per-letter card
+      // (teases only, never leaks the letter text).
+      if (!isPreviewBot(req.headers?.['user-agent'])) {
+        try {
+          const letter = await getLetter(slug);
+          if (letter) html = injectOgTags(html, buildLetterOgTags(letter, slug));
+        } catch {}
+      }
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(html);

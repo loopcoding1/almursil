@@ -5,7 +5,10 @@ export type LetterCategory =
   | 'friendship'
   | 'family'
   | 'siblings'
-  | 'congrats';
+  | 'congrats'
+  | 'eid'
+  | 'wedding'
+  | 'birthday';
 
 export type EnvelopeStyle =
   | 'velvet'
@@ -17,7 +20,11 @@ export type EnvelopeStyle =
   | 'airmail'
   | 'pearl-silk'
   | 'classic'
-  | 'minimal';
+  | 'minimal'
+  | 'rose-gold'
+  | 'midnight-blue'
+  | 'olive-branch'
+  | 'festive-red';
 
 export type SealIconType =
   | 'heart'

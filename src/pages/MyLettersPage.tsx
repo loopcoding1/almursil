@@ -279,7 +279,7 @@ export const MyLettersPage: React.FC = () => {
           onClose={() => setShareItem(null)}
           onChangeSlug={async (slug) => {
             const updated = await updateSlug(shareItem, slug);
-            setShareItem(updated);
+            if (updated) setShareItem(updated);
           }}
         />
       )}

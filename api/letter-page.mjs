@@ -12,6 +12,7 @@ import {
   buildLetterOgTags,
   injectOgTags,
 } from '../server/ogTags.mjs';
+import { isPreviewBot } from '../server/db.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -41,8 +42,11 @@ export default async function handler(req, res) {
   if (!html) html = await fetchText(`${SITE_URL}/`);
 
   // 2) Per-letter tags if the letter can be resolved (best effort only).
+  // Preview bots never get a per-letter fetch: generic card only, so a
+  // WhatsApp/Telegram preview can never leak text or consume a read-once.
+  const isBot = isPreviewBot(req.headers?.['user-agent']);
   let tags = buildOgTags(GENERIC_OG);
-  if (slug) {
+  if (slug && !isBot) {
     const letterJson = await fetchText(`${SITE_URL}/api/public/letters/${encodeURIComponent(slug)}`);
     if (letterJson) {
       try {
